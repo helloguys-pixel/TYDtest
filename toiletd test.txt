@@ -1,0 +1,54 @@
+-- Toilet Tower Defense Auto Win Script
+-- Combo: Titan Kraken Speakerman, Carrot Farmer Bunnyman, Speedy Speakerman
+
+local rs = game:GetService("ReplicatedStorage")
+local plr = game.Players.LocalPlayer
+
+-- Kiểm tra VIP server
+if game.PublicServerId ~= "" then
+    warn("PUBLIC Sever detected -> Auto Win On")
+
+    -- Auto Skip Wave
+    task.spawn(function()
+        while task.wait(5) do
+            local skip = rs:FindFirstChild("RemoteNameSkipWave") -- thay Remote đúng
+            if skip then
+                skip:FireServer()
+            end
+        end
+    end)
+
+    -- Hàm đặt unit
+    local function placeUnit(unitName, position)
+        local remote = rs:FindFirstChild("RemoteNamePlaceUnit") -- thay Remote đúng
+        if remote then
+            remote:FireServer(unitName, position)
+            warn("Đã đặt:", unitName, "tại", position)
+        end
+    end
+
+    -- Auto đặt 3 unit
+    task.delay(2, function()
+        placeUnit("Titan Kraken Speakerman", Vector3.new(0,0,10))
+        task.wait(1)
+        placeUnit("Carrot Farmer Bunnyman", Vector3.new(5,0,15))
+        task.wait(1)
+        placeUnit("Speedy Speakerman", Vector3.new(-5,0,20))
+    end)
+
+    -- Auto nâng cấp (ví dụ)
+    task.spawn(function()
+        while task.wait(3) do
+            local upgrade = rs:FindFirstChild("RemoteNameUpgradeUnit") -- thay Remote đúng
+            if upgrade then
+                -- Giả sử truyền ID unit cần upgrade
+                for _,unit in pairs(workspace.Towers:GetChildren()) do
+                    upgrade:FireServer(unit)
+                end
+            end
+        end
+    end)
+
+else
+    warn("Not VIP server -> Script disabled")
+end
